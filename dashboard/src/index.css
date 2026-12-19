@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+/* Chart roles (validated default categorical slots 1-3). */
+:root {
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+}
+body {
+  font-feature-settings: "tnum";
+}

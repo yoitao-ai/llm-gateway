@@ -76,3 +76,25 @@ test('disconnect before the first token also aborts the upstream', async () => {
   assert.equal(r.fake.stats.active, 0);
   r.fake.profiles.set('slow', { ttftMs: 20, chunks: 10, intervalMs: 100 });
 });
+
+test('a client that hangs up right after sending its request never leaves an upstream stream running', async () => {
+  // Request bytes and FIN arrive together, so the gateway sees the close while
+  // it is still reading the body or right after.
+  r.fake.profiles.set('slow', { ttftMs: 20, chunks: 10, intervalMs: 100 });
+  const before = { ...r.fake.stats };
+  const { connect } = await import('node:net');
+  const body = JSON.stringify(openaiBody('slow', { stream: true }));
+  const raw = `POST /v1/chat/completions HTTP/1.1\r\nhost: x\r\nauthorization: Bearer sk-sample-key-a\r\ncontent-type: application/json\r\ncontent-length: ${Buffer.byteLength(body)}\r\n\r\n${body}`;
+  const port = Number(new URL(r.url).port);
+  for (let i = 0; i < 20; i++) {
+    await new Promise<void>((resolve) => {
+      const s = connect(port, '127.0.0.1', () => s.end(raw));
+      s.on('close', () => resolve());
+      s.on('error', () => resolve());
+      s.resume();
+    });
+  }
+  await new Promise((res) => setTimeout(res, 1300)); // longer than a full upstream stream
+  assert.equal(r.fake.stats.completed, before.completed, 'no upstream stream ran to completion');
+  assert.equal(r.fake.stats.active, 0);
+});

@@ -1,0 +1,11 @@
+Usage rows from the gateway's SQLite file after disconnect-short-vus1000-20s
+(1000 VUs, 400 ms client cut on 800 ms streams, 20 s, host out of ephemeral ports).
+
+outcome    error                                                   rows  avg ttft ms  avg duration ms
+cancelled  client disconnected                                     7502  202.5        540.6
+error      first token timeout                                      488  -            5000.5
+error      aborted                                                  404  273.6        11775.9
+ok         -                                                         33  742.3        6411.6
+error      connect EADDRNOTAVAIL 127.0.0.1:9190 - Local (0.0.0.0:0)    1  -            4
+
+The 20 ok rows from warm-up are included in "ok".

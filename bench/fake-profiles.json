@@ -1,1 +1,4 @@
-{ "bench": { "ttftMs": 200, "chunks": 30, "intervalMs": 20 } }
+{
+  "bench": { "ttftMs": 200, "chunks": 30, "intervalMs": 20 },
+  "bench-long": { "ttftMs": 200, "chunks": 490, "intervalMs": 20 }
+}

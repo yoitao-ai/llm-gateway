@@ -6,10 +6,14 @@
   "defaultMaxTokens": 256,
   "maxAttempts": 2,
   "upstreams": [
-    { "name": "fake", "protocol": "openai", "baseUrl": "http://127.0.0.1:9190/bench/v1", "firstTokenTimeoutMs": 5000 }
+    { "name": "fake", "protocol": "openai", "baseUrl": "http://127.0.0.1:9190/bench/v1", "firstTokenTimeoutMs": 5000 },
+    { "name": "fake-long", "protocol": "openai", "baseUrl": "http://127.0.0.1:9190/bench-long/v1", "firstTokenTimeoutMs": 5000 }
   ],
-  "routes": [{ "match": "bench-model", "targets": [{ "upstream": "fake", "model": "bench-model" }] }],
-  "prices": { "bench-model": { "input": 1, "output": 2 } },
+  "routes": [
+    { "match": "bench-model", "targets": [{ "upstream": "fake", "model": "bench-model" }] },
+    { "match": "bench-long", "targets": [{ "upstream": "fake-long", "model": "bench-long" }] }
+  ],
+  "prices": { "bench-model": { "input": 1, "output": 2 }, "bench-long": { "input": 1, "output": 2 } },
   "keys": [
     { "id": "bench-0", "key": "sk-bench-key-0", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },
     { "id": "bench-1", "key": "sk-bench-key-1", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },

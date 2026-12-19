@@ -32,10 +32,14 @@ export const options = {
 const ttft = new Trend('ttft_ms', true);
 const streamOk = new Rate('stream_ok');
 
+// Disconnect mode uses a 10 s stream cut by the client at 5 s. Every cut
+// costs a new TCP connection on both hops, and macOS keeps closed ports in
+// TIME_WAIT for 30 s, so shorter streams exhaust the ephemeral port range at
+// 500+ VUs (measured, see docs/load-report.md).
 const body = JSON.stringify({
-  model: 'bench-model',
+  model: MODE === 'disconnect' ? 'bench-long' : 'bench-model',
   stream: true,
-  max_tokens: 64,
+  max_tokens: MODE === 'disconnect' ? 1000 : 64,
   messages: [
     { role: 'system', content: 'You are a load test.' },
     { role: 'user', content: 'Stream a short reply.' },
@@ -47,7 +51,7 @@ export default function () {
   const key = `sk-bench-key-${(__VU - 1) % KEYS}`;
   const res = http.post(`${BASE}/v1/chat/completions`, body, {
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-    timeout: MODE === 'disconnect' ? '400ms' : '30s',
+    timeout: MODE === 'disconnect' ? '5s' : '30s',
   });
   if (MODE === 'disconnect') return; // every request is expected to be cut by the client
   const ok = res.status === 200 && typeof res.body === 'string' && res.body.endsWith('data: [DONE]\n\n');

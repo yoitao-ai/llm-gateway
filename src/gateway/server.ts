@@ -76,6 +76,11 @@ export async function createGateway(deps: GatewayDeps): Promise<Gateway> {
 
   async function handleChat(req: IncomingMessage, res: ServerResponse, format: ClientFormat): Promise<void> {
     const requestId = `req_${randomUUID().replaceAll('-', '')}`;
+    // Listen before any await so a client that leaves early is never missed.
+    const client = new AbortController();
+    res.once('close', () => {
+      if (!res.writableFinished) client.abort();
+    });
     const fail = (e: HttpError, headers: Record<string, string> = {}) =>
       sendJson(res, e.status, format.errorBody(e.status, e.type, e.message), { 'x-request-id': requestId, ...headers });
     try {
@@ -92,10 +97,10 @@ export async function createGateway(deps: GatewayDeps): Promise<Gateway> {
       const reservation = budget.reserve(key.id, key.monthlyBudgetUsd, upperBoundUsd(chat, candidates.map((c) => c.price)));
       if (!reservation) return fail(new HttpError(429, 'budget_exceeded', 'monthly budget exhausted for this key'));
 
-      const client = new AbortController();
-      res.once('close', () => {
-        if (!res.writableFinished) client.abort();
-      });
+      if (client.signal.aborted || res.destroyed) {
+        budget.settle(reservation, 0); // client left before any upstream work
+        return;
+      }
       try {
         const result = await relay({
           requestId, keyId: key.id, entrypoint: format.name, req: chat, candidates,
