@@ -1,2 +1,8 @@
 node_modules
 dist
+data
+dashboard/dist
+bench/out
+*.db
+*.db-wal
+*.db-shm

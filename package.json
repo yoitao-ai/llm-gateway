@@ -1,0 +1,24 @@
+{
+  "name": "llm-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LLM gateway: OpenAI and Anthropic protocol adapters, routing with fallback, SSE streaming, per-key limits and usage accounting.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
+    "fake-upstream": "node --disable-warning=ExperimentalWarning src/fake-upstream/main.ts",
+    "dev": "node --disable-warning=ExperimentalWarning scripts/dev.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p dashboard/tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json && vite build dashboard",
+    "bench": "bash bench/run-all.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
