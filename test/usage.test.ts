@@ -95,3 +95,24 @@ test('SQLite store persists across reopen and sums spend by month', async () => 
   await s2.close();
   for (const suffix of ['', '-wal', '-shm']) rmSync(path + suffix, { force: true });
 });
+
+test('SQLite store batches rows into one transaction per flush', async () => {
+  const store = new SqliteUsageStore(':memory:', { flushMs: 50 });
+  const db = (store as unknown as { db: import('node:sqlite').DatabaseSync }).db;
+  const count = () => Number(db.prepare('SELECT COUNT(*) AS n FROM usage').get()!.n);
+  const rec: UsageRecord = {
+    ts: 1, requestId: 'r', keyId: 'k', entrypoint: 'openai', model: 'm', upstream: 'u', upstreamModel: 'm',
+    attempt: 0, fallback: false, outcome: 'ok', status: 200, error: null, inputTokens: 1, outputTokens: 1, usageEstimated: false, costUsd: 1, ttftMs: 1, durationMs: 1,
+  };
+  for (let i = 0; i < 3; i++) store.record(rec);
+  assert.equal(count(), 0, 'buffered, not yet written');
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(count(), 3, 'timer flushed');
+  store.record(rec);
+  assert.equal((await store.list(0)).length, 4, 'reads flush first');
+  const direct = new SqliteUsageStore(':memory:', { flushMs: 0 });
+  direct.record(rec);
+  assert.equal(Number((direct as unknown as { db: import('node:sqlite').DatabaseSync }).db.prepare('SELECT COUNT(*) AS n FROM usage').get()!.n), 1);
+  await store.close();
+  await direct.close();
+});

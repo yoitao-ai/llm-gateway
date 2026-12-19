@@ -9,7 +9,8 @@ const config = loadConfig(process.argv[2] ?? process.env.GATEWAY_CONFIG ?? 'conf
 if (process.env.GATEWAY_PORT) config.port = Number(process.env.GATEWAY_PORT);
 if (process.env.GATEWAY_DB) config.dbPath = process.env.GATEWAY_DB;
 const dashboardDir = fileURLToPath(new URL('../dashboard/dist', import.meta.url));
-const store = new SqliteUsageStore(config.dbPath);
+const flushMs = process.env.GATEWAY_USAGE_FLUSH_MS;
+const store = new SqliteUsageStore(config.dbPath, flushMs === undefined ? {} : { flushMs: Number(flushMs) });
 const gateway = await createGateway({ config, store, ...(existsSync(dashboardDir) ? { dashboardDir } : {}) });
 const port = await gateway.listen();
 console.log(`gateway listening on http://${config.host}:${port} (pid ${process.pid})`);

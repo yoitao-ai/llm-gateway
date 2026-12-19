@@ -45,11 +45,25 @@ function fromRow(row: Record<string, any>): UsageRecord {
   };
 }
 
+export interface SqliteOptions {
+  /**
+   * Buffer rows and write them in one transaction this often. 0 writes each
+   * row on the request path (one implicit transaction per row).
+   */
+  flushMs?: number;
+}
+
+const MAX_BUFFER = 1000;
+
 export class SqliteUsageStore implements UsageStore {
   private readonly db: DatabaseSync;
   private readonly insert: StatementSync;
+  private readonly flushMs: number;
+  private buffer: UsageRecord[] = [];
+  private timer: NodeJS.Timeout | undefined;
 
-  constructor(path: string) {
+  constructor(path: string, opts: SqliteOptions = {}) {
+    this.flushMs = opts.flushMs ?? 100;
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
     this.db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;');
@@ -57,15 +71,36 @@ export class SqliteUsageStore implements UsageStore {
     this.insert = this.db.prepare(`INSERT INTO usage (${COLUMNS.join(', ')}) VALUES (${COLUMNS.map(() => '?').join(', ')})`);
   }
 
+  // ponytail: rows buffered for up to flushMs are lost if the process crashes;
+  // budgets are unaffected (held in memory). Lower flushMs to shrink the window.
   record(r: UsageRecord): void {
+    if (this.flushMs <= 0) return this.write([r]);
+    this.buffer.push(r);
+    if (this.buffer.length >= MAX_BUFFER) this.flush();
+    else this.timer ??= setTimeout(() => this.flush(), this.flushMs).unref();
+  }
+
+  flush(): void {
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    const rows = this.buffer;
+    this.buffer = [];
+    if (rows.length) this.write(rows);
+  }
+
+  private write(rows: UsageRecord[]): void {
     try {
-      this.insert.run(...toRow(r));
+      this.db.exec('BEGIN');
+      for (const r of rows) this.insert.run(...toRow(r));
+      this.db.exec('COMMIT');
     } catch (err) {
-      console.error('usage record failed', err);
+      if (this.db.isTransaction) this.db.exec('ROLLBACK');
+      console.error(`usage write failed, ${rows.length} rows dropped`, err);
     }
   }
 
   async monthSpend(month: string): Promise<Map<string, number>> {
+    this.flush();
     const start = Date.parse(`${month}-01T00:00:00Z`);
     const end = new Date(start);
     end.setUTCMonth(end.getUTCMonth() + 1);
@@ -74,10 +109,12 @@ export class SqliteUsageStore implements UsageStore {
   }
 
   async list(sinceMs: number): Promise<UsageRecord[]> {
+    this.flush();
     return this.db.prepare('SELECT * FROM usage WHERE ts >= ? ORDER BY ts').all(sinceMs).map(fromRow);
   }
 
   async close(): Promise<void> {
+    this.flush();
     this.db.close();
   }
 }
