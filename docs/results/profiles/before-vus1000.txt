@@ -1,0 +1,65 @@
+busy CPU time: 19.70 s
+
+# inclusive share of busy time
+ 76.3%  processTicksAndRejections process/task_queues:72
+ 44.7%  runMicrotasks :0
+ 25.6%  Writable.uncork streams/writable:520
+ 25.3%  clearBuffer streams/writable:744
+ 24.8%  Socket._writeGeneric node:net:935
+ 24.7%  Socket._writev node:net:972
+ 24.7%  doWrite streams/writable:587
+ 24.6%  writevGeneric node:internal/stream_base_commons:121
+ 24.4%  connectionCorkNT node:_http_outgoing:1031
+ 23.6%  relay gateway/relay.ts:72
+ 20.1%  writev :0
+ 16.8%  open gateway/upstream.ts:53
+ 15.6%  emit node:events:466
+ 13.4%  onStreamRead node:internal/stream_base_commons:166
+ 12.7%  Readable.push streams/readable:387
+ 12.4%  readableAddChunkPushByteMode streams/readable:463
+ 12.4%  addChunk streams/readable:550
+ 10.5%  write gateway/respond.ts:31
+ 10.4%  socketOnData node:_http_client:551
+  9.4%  nextTick process/task_queues:113
+  6.7%  finishRecord gateway/relay.ts:110
+  6.6%  record gateway/server.ts:104
+  6.6%  record usage/sqlite.ts:60
+  6.0%  decode openai/outbound.ts:32
+  5.8%  parserOnBody node:_http_common:120
+  5.4%  event openai/inbound.ts:105
+  5.4%  chunk openai/inbound.ts:95
+  5.3%  sseFrame protocols/sse.ts:43
+  5.2%  write_ node:_http_outgoing:943
+  5.1%  write node:_http_outgoing:899
+
+# self share of busy time
+ 20.1%  writev :0
+  9.3%  nextTick process/task_queues:113
+  6.6%  record usage/sqlite.ts:60
+  6.0%  decode openai/outbound.ts:32
+  5.3%  sseFrame protocols/sse.ts:43
+  4.2%  socketOnData node:_http_client:551
+  4.2%  open gateway/upstream.ts:53
+  3.9%  runMicrotasks :0
+  3.8%  (program) :0
+  3.2%  (garbage collector) :0
+  2.3%  relay gateway/relay.ts:72
+  1.7%  writevGeneric node:internal/stream_base_commons:121
+  1.7%  deprecate node:internal/util:161
+  1.6%  decode :0
+  1.2%  processTicksAndRejections process/task_queues:72
+  1.1%  createAsyncIterator streams/readable:1359
+  1.1%  next streams/readable:1362
+  0.9%  RegExp: \r?\n\r?\n :0
+  0.7%  Readable.read streams/readable:647
+  0.7%  _send node:_http_outgoing:399
+  0.7%  createWriteWrap node:internal/stream_base_commons:108
+  0.7%  push protocols/sse.ts:12
+  0.6%  clearBuffer streams/writable:744
+  0.6%  write node:string_decoder:94
+  0.6%  parseBlock protocols/sse.ts:27
+  0.6%  onStreamRead node:internal/stream_base_commons:166
+  0.5%  onwrite streams/writable:615
+  0.5%  write_ node:_http_outgoing:943
+  0.5%  fromList streams/readable:1582
+  0.5%  RegExp: \r?\n :0

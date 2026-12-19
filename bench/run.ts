@@ -83,6 +83,7 @@ try {
   }, 1000);
 
   const summaryPath = `bench/out/k6-summary.json`;
+  const loadBefore = os.loadavg();
   const k6Started = Date.now();
   const k6 = spawn('k6', ['run', '--quiet', '--summary-export', summaryPath, 'bench/stream.js'], {
     env: { ...process.env, GATEWAY, VUS: a.vus!, KEYS: a.keys!, DURATION: a.duration!, MODE: a.mode!, STAGGER_S: a.stagger! },
@@ -90,6 +91,7 @@ try {
   });
   await new Promise((r) => k6.on('exit', r));
   const k6Seconds = (Date.now() - k6Started) / 1000;
+  const loadAfter = os.loadavg();
   clearInterval(sampler);
 
   // Let in-flight cancellations settle, then read both sides' counters.
@@ -116,6 +118,7 @@ try {
       gateway: summarizeSamples(samples.gateway),
       fakeUpstream: summarizeSamples(samples.fake),
     },
+    hostLoadAverage1m: { atStart: +loadBefore[0]!.toFixed(2), atEnd: +loadAfter[0]!.toFixed(2) },
     upstreamStats: upstream,
     gatewayUsageCounts: gwCounts,
     upstreamAllTerminated: upstream.active === 0,
