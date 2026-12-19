@@ -1,0 +1,5 @@
+{
+  "openai-east": { "ttftMs": 180, "chunks": 24, "intervalMs": 30, "toolCalls": 2 },
+  "openai-west": { "ttftMs": 260, "chunks": 24, "intervalMs": 35, "fault": { "kind": "status", "status": 503 }, "faultRate": 0.3 },
+  "anthropic-main": { "ttftMs": 220, "chunks": 30, "intervalMs": 25, "fault": { "kind": "hang" }, "faultRate": 0.05 }
+}

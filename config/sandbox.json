@@ -1,0 +1,35 @@
+{
+  "host": "127.0.0.1",
+  "port": 8080,
+  "dbPath": "data/usage.db",
+  "adminToken": "admin-sandbox-token",
+  "defaultMaxTokens": 1024,
+  "maxAttempts": 3,
+  "upstreams": [
+    { "name": "openai-east", "protocol": "openai", "baseUrl": "http://127.0.0.1:9100/openai-east/v1", "firstTokenTimeoutMs": 1500 },
+    { "name": "openai-west", "protocol": "openai", "baseUrl": "http://127.0.0.1:9100/openai-west/v1", "firstTokenTimeoutMs": 1500 },
+    { "name": "anthropic-main", "protocol": "anthropic", "baseUrl": "http://127.0.0.1:9100/anthropic-main/v1", "firstTokenTimeoutMs": 1500 }
+  ],
+  "routes": [
+    { "match": "sample-large", "targets": [
+      { "upstream": "openai-east", "model": "sample-large", "priority": 0, "weight": 3 },
+      { "upstream": "openai-west", "model": "sample-large", "priority": 0, "weight": 1 },
+      { "upstream": "anthropic-main", "model": "sample-claude", "priority": 1 }
+    ] },
+    { "match": "sample-claude", "targets": [
+      { "upstream": "anthropic-main", "model": "sample-claude" },
+      { "upstream": "openai-east", "model": "sample-large", "priority": 1 }
+    ] },
+    { "match": "sample-small", "targets": [{ "upstream": "openai-east", "model": "sample-small" }] }
+  ],
+  "prices": {
+    "sample-large": { "input": 2.5, "output": 10 },
+    "sample-claude": { "input": 3, "output": 15 },
+    "sample-small": { "input": 0.15, "output": 0.6 }
+  },
+  "keys": [
+    { "id": "team-search", "key": "sk-sandbox-search", "requestsPerMinute": 600, "monthlyBudgetUsd": 50 },
+    { "id": "team-support", "key": "sk-sandbox-support", "requestsPerMinute": 600, "monthlyBudgetUsd": 20 },
+    { "id": "team-batch", "key": "sk-sandbox-batch", "requestsPerMinute": 120, "monthlyBudgetUsd": 5 }
+  ]
+}

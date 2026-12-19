@@ -1,0 +1,25 @@
+{
+  "host": "127.0.0.1",
+  "port": 8090,
+  "dbPath": "bench/out/usage.db",
+  "adminToken": "admin-bench-token",
+  "defaultMaxTokens": 256,
+  "maxAttempts": 2,
+  "upstreams": [
+    { "name": "fake", "protocol": "openai", "baseUrl": "http://127.0.0.1:9190/bench/v1", "firstTokenTimeoutMs": 5000 }
+  ],
+  "routes": [{ "match": "bench-model", "targets": [{ "upstream": "fake", "model": "bench-model" }] }],
+  "prices": { "bench-model": { "input": 1, "output": 2 } },
+  "keys": [
+    { "id": "bench-0", "key": "sk-bench-key-0", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },
+    { "id": "bench-1", "key": "sk-bench-key-1", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },
+    { "id": "bench-2", "key": "sk-bench-key-2", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },
+    { "id": "bench-3", "key": "sk-bench-key-3", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },
+    { "id": "bench-4", "key": "sk-bench-key-4", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },
+    { "id": "bench-5", "key": "sk-bench-key-5", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },
+    { "id": "bench-6", "key": "sk-bench-key-6", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },
+    { "id": "bench-7", "key": "sk-bench-key-7", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },
+    { "id": "bench-8", "key": "sk-bench-key-8", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 },
+    { "id": "bench-9", "key": "sk-bench-key-9", "requestsPerMinute": 10000000, "monthlyBudgetUsd": 1000000 }
+  ]
+}
