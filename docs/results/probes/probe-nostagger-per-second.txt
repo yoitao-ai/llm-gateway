@@ -1,0 +1,21 @@
+Per-second outcome counts, 1000 VUs started at once (no stagger), 15 s, k6 v2.4.0.
+s = whole seconds since the VU script was initialised. Script: same request as bench/stream.js, logging each result.
+
+  87 ERR s=0 broken pipe
+ 592 OK s=0
+9771 ERR s=0 connection reset by peer
+1305 OK s=1
+1103 OK s=2
+1000 OK s=3
+1000 OK s=4
+1757 OK s=5
+1240 OK s=6
+1003 OK s=7
+1000 OK s=8
+1151 OK s=9
+1703 OK s=10
+1146 OK s=11
+1000 OK s=12
+1000 OK s=13
+1193 OK s=14
+1062 OK s=15

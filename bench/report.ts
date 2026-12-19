@@ -15,7 +15,8 @@ interface Result {
 }
 
 const dir = 'docs/results';
-const all = new Map<string, Result>(readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => {
+// Raw results live in one subfolder per group; profiles/ and probes/ are not part of the tables.
+const all = new Map<string, Result>(readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.json') && !/^(profiles|probes)\//.test(f)).map((f) => {
   const r = JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as Result;
   return [r.label, r];
 }));
@@ -50,11 +51,13 @@ for (const v of TIERS) {
   for (const run of [1, 2]) console.log(row(all.get(`vus${v}-1key-run${run}`), `${v} VUs, after run ${run}`));
 }
 
-console.log('\n### Client disconnects\n\n| Tier | client requests cut | upstream streams started | upstream aborted by gateway | upstream completed | gateway rows `cancelled` | upstream streams open after |\n|---|---|---|---|---|---|---|');
-for (const v of TIERS) {
-  const r = all.get(`disconnect-vus${v}`);
-  if (!r) continue;
-  console.log(`| ${v} VUs | ${r.headline.requests} | ${r.upstreamStats.started} | ${r.upstreamStats.aborted} | ${r.upstreamStats.completed} | ${r.gatewayUsageCounts.cancelled} | ${r.upstreamStats.active} |`);
+for (const [title, prefix] of [['Client disconnects, 10 s streams cut at 5 s', 'disconnect-vus'], ['Client disconnects, first attempt: 800 ms streams cut at 400 ms', 'disconnect-short-vus']] as const) {
+  console.log(`\n### ${title}\n\n| Tier | k6 requests (cut or failed) | upstream streams started | aborted by gateway | ran to completion | gateway rows: cancelled / error | upstream streams open after |\n|---|---|---|---|---|---|---|`);
+  for (const v of TIERS) {
+    const r = all.get(`${prefix}${v}`) as (Result & { gatewayUsageCounts: { errors: number } }) | undefined;
+    if (!r) continue;
+    console.log(`| ${v} VUs | ${r.headline.requests} | ${r.upstreamStats.started} | ${r.upstreamStats.aborted} | ${r.upstreamStats.completed} | ${r.gatewayUsageCounts.cancelled} / ${r.gatewayUsageCounts.errors} | ${r.upstreamStats.active} |`);
+  }
 }
 
 console.log(`\n### Interleaved before/after pairs, 1000 VUs, single key\n\n${HEAD}`);

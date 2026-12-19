@@ -44,6 +44,6 @@ await waitUp('http://127.0.0.1:9100/_stats');
 await waitUp(`${GATEWAY}/healthz`);
 console.log(`\ndashboard: ${GATEWAY}/dashboard/#token=admin-sandbox-token\n`);
 if (!process.argv.includes('--no-traffic')) {
-  const n = await sendSampleTraffic(GATEWAY, 120);
+  const n = await sendSampleTraffic(GATEWAY, 240);
   console.log(`sample traffic: ${n} requests sent. Ctrl+C to stop.`);
 }

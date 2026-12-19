@@ -30,8 +30,9 @@ export function TtftChart({ rows }: { rows: Summary['breakdown'] }) {
           return (
             <div key={id} className="relative grid grid-cols-[14rem_1fr_5rem] items-center gap-3"
               onMouseEnter={() => setHover(id)} onMouseLeave={() => setHover(null)}>
-              <div className="truncate text-xs text-zinc-700" title={id}>
-                <span className="font-medium">{r.keyId}</span> · {r.model} · <span className="font-mono">{r.upstream}</span>
+              <div className="text-xs leading-tight text-zinc-700" title={id}>
+                <div className="font-medium text-zinc-900">{r.keyId}</div>
+                <div className="truncate">{r.model} via <span className="font-mono">{r.upstream}</span></div>
               </div>
               <div className="flex flex-col gap-0.5 py-1">
                 {SERIES.map((s) => (

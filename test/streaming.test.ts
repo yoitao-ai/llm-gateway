@@ -60,7 +60,8 @@ for (const [entry, path, body] of [
     assert.equal(rec.error, 'client disconnected');
     assert.ok(rec.ttftMs !== null);
     assert.ok(rec.costUsd > 0, 'upstream accepted the request, so cancelled usage is estimated and billed');
-    assert.equal(rec.usageEstimated, entry === 'OpenAI'); // Anthropic upstream reports input tokens up front
+    assert.equal(rec.usageEstimated, true, 'output of an interrupted stream is estimated');
+    if (entry === 'Anthropic') assert.ok(rec.inputTokens > 0 && rec.outputTokens >= 1, 'keeps the input count reported in message_start');
   });
 }
 

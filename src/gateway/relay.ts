@@ -108,13 +108,20 @@ export async function relay(input: RelayInput): Promise<RelayResult> {
     };
 
     const finishRecord = (outcome: Outcome, error: string | null): void => {
-      // Upstream usage when reported; otherwise estimate only if the upstream
-      // accepted the request (it may bill for it), and flag the estimate.
-      const reported = usage.inputTokens !== undefined || usage.outputTokens !== undefined;
-      const estimated = !reported && stats.accepted;
-      const tokens: Usage = reported
-        ? { inputTokens: usage.inputTokens ?? 0, outputTokens: usage.outputTokens ?? estimateTokens(outChars) }
-        : estimated ? { inputTokens: estimateTokens(promptBytes(req)), outputTokens: estimateTokens(outChars) } : { inputTokens: 0, outputTokens: 0 };
+      // Attempts the upstream never accepted cost nothing. For accepted ones,
+      // upstream counts are final only when the stream completed: an
+      // Anthropic-shaped message_start carries a placeholder output count, so
+      // an interrupted stream takes the larger of that and the streamed text.
+      let tokens: Usage = { inputTokens: 0, outputTokens: 0 };
+      let estimated = false;
+      if (stats.accepted) {
+        const finalOutput = outcome === 'ok' && usage.outputTokens !== undefined;
+        tokens = {
+          inputTokens: usage.inputTokens ?? estimateTokens(promptBytes(req)),
+          outputTokens: finalOutput ? usage.outputTokens! : Math.max(usage.outputTokens ?? 0, estimateTokens(outChars)),
+        };
+        estimated = usage.inputTokens === undefined || !finalOutput;
+      }
       const cost = costUsd(c.price, tokens);
       totalCost += cost;
       input.record({

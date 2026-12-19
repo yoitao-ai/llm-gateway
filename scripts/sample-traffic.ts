@@ -6,7 +6,7 @@ const TOOLS = [{ type: 'function', function: { name: 'search_docs', parameters: 
 
 async function one(base: string, i: number): Promise<void> {
   const key = KEYS[i % KEYS.length]!;
-  const model = MODELS[(i * 7) % MODELS.length]!;
+  const model = MODELS[(i + Math.floor(i / 3)) % MODELS.length]!;
   const anthropic = i % 3 === 1;
   const stream = i % 4 !== 0;
   const cancel = stream && i % 11 === 5;
